@@ -2,6 +2,7 @@ open System
 open System.IO
 
 // let input = "obbvb"
+// let input = "rybryb"
 let input = Array.get (File.ReadAllLines "02-fulminating-input.txt") 0
 
 let colors = Map [
@@ -25,4 +26,18 @@ let result1 =
         ('r', 0)
         input
 
+// Part 2
+let inputArray = input |> Array.ofSeq
 
+let result2 =
+    Seq.fold
+        (fun (cur, sum, inputArray) _ ->
+            let bestIx, bestChar =
+                inputArray
+                |> Seq.indexed
+                |> Seq.sortByDescending (fun c -> dist colors cur (snd c))
+                |> Seq.head
+            let newInput = Array.removeAt bestIx inputArray
+            (bestChar, sum + (dist colors cur bestChar), newInput))
+        ('r', 0, inputArray)
+        [ 1..(Array.length inputArray) ]
