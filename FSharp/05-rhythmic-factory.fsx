@@ -9,7 +9,6 @@ type Op =
     | Oct
     | Bksp
 
-// [9] [*9] [/2] [1->9] [oct] [bksp]
 let parse (s : string) =
     let s = s[1..(String.length s - 2)]
     if s = "oct" then Oct
@@ -48,3 +47,28 @@ seq {
 |> Seq.map (fun (i, j, k) -> 0 |> press ops[i] |> press ops[j] |> press ops[k])
 |> Seq.distinct
 |> Seq.sum
+
+// Part 2
+let pressSafe op n =
+    match press op n with
+    | n2 when n2 <= 9999 -> n2
+    | _ -> n
+
+let addIfNotTried ops n q acc =
+    let newNums =
+        ops
+        |> Array.map (fun o -> pressSafe o n)
+        |> Array.filter (fun n2 -> not <| Set.contains n2 acc)
+        |> Array.distinct
+        |> List.ofArray
+
+    (List.append newNums q), (Set.union acc (Set.ofList newNums))
+
+let rec findReachable ops q acc =
+    match q with
+    | [] -> acc
+    | h :: t -> let newQ, newAcc = addIfNotTried ops h t acc
+                findReachable ops newQ newAcc
+
+let result2 = findReachable ops [ 0 ] (Set.singleton 0)
+              |> Seq.sum
